@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <title>📈 Quản trị Hoạt động</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="assets/css/admin.css" />
+</head>
+
+<body>
+    <header>
+        <div class="row">
+            <h1>📊 Quản trị Hoạt động</h1>
+            <div class="right header-tools">
+                <span class="muted" id="me_info">Đang tải...</span>
+                <button id="btn_logout" class="warn">Đăng xuất</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Thanh công cụ tìm kiếm -->
+        <div class="card">
+            <div class="toolbar">
+                <input id="act_q" placeholder="Tìm: tiêu đề / mô tả..." />
+                <select id="act_status" style="min-width:140px">
+                    <option value="">— Tất cả trạng thái —</option>
+                    <option value="DRAFT">DRAFT</option>
+                    <option value="PUBLISHED">PUBLISHED</option>
+                    <option value="CLOSED">CLOSED</option>
+                </select>
+                <button id="btn_act_search" class="primary">Tìm</button>
+                <span class="muted">Nhấn Enter để tìm</span>
+                <span class="right">
+                    <button id="btn_act_open_create" class="ok">+ Tạo hoạt động</button>
+                </span>
+            </div>
+
+            <!-- Form Tạo / Sửa -->
+            <div id="act_form_box" class="card soft hidden" style="margin-top:12px" data-mode="create">
+                <h3 id="act_form_title">➕ Tạo hoạt động</h3>
+                <input type="hidden" id="act_id" />
+                <div class="grid">
+                    <div class="full"><label>Tiêu đề</label><input id="act_title" /></div>
+                    <div class="full"><label>Mô tả</label><textarea id="act_desc" rows="3"
+                            style="width:100%"></textarea></div>
+
+                    <div><label>Thời gian bắt đầu</label><input id="act_start" type="datetime-local" /></div>
+                    <div><label>Thời gian kết thúc</label><input id="act_end" type="datetime-local" /></div>
+
+                    <div><label>Đăng ký từ</label><input id="act_reg_start" type="datetime-local" /></div>
+                    <div><label>Đăng ký đến</label><input id="act_reg_end" type="datetime-local" /></div>
+
+                    <div><label>Sức chứa</label><input id="act_capacity" type="number" min="0" /></div>
+                    <div>
+                        <label>Trạng thái</label>
+                        <select id="act_status_input">
+                            <option>DRAFT</option>
+                            <option selected>PUBLISHED</option>
+                            <option>CLOSED</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row" style="margin-top:10px">
+                    <button id="act_submit_btn" class="ok" type="button">Tạo</button>
+                    <button id="act_close_btn" type="button">Đóng</button>
+                    <span id="act_form_out" class="muted"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danh sách hoạt động -->
+        <div class="card">
+            <div class="row">
+                <h3 style="margin:0">📋 Danh sách hoạt động</h3>
+                <div class="right muted" id="act_total_info"></div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:60px">ID</th>
+                        <th>Tiêu đề</th>
+                        <th style="width:210px">Thời gian</th>
+                        <th style="width:210px">Đăng ký</th>
+                        <th style="width:100px">Sức chứa</th>
+                        <th style="width:120px">Trạng thái</th>
+                        <th style="width:260px">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="act_tbody"></tbody>
+            </table>
+            <div class="pagination" id="act_pagination"></div>
+        </div>
+    </main>
+
+    <!-- Script -->
+    <script src="assets/js/activity-admin.js"></script>
+</body>
+
+</html>

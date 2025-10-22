@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Đăng nhập</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="assets/css/auth.css" />
+</head>
+
+<body>
+    <div class="register-container">
+        <div class="register-card">
+            <h1 class="title">🔐 Đăng nhập</h1>
+
+            <div class="form-group">
+                <label>Tên đăng nhập</label>
+                <input id="loginUser" placeholder="nguyenviet01" autocomplete="username" />
+            </div>
+
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <div class="password-box">
+                    <input id="loginPwd" type="password" placeholder="••••••••" autocomplete="current-password" />
+                    <button id="togglePwd" title="Hiện/ẩn">👁️</button>
+                </div>
+            </div>
+
+            <button class="btn" id="btnLogin">Đăng nhập</button>
+
+            <p class="login-link" style="margin-top:12px">
+                Chưa có tài khoản? <a href="register.html">Đăng ký</a>
+            </p>
+
+            <div id="msg" class="alert hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        const BASE = `${location.protocol}//${location.host}`;
+        const LS_TOKEN = 'token';
+        const $ = id => document.getElementById(id);
+        const show = el => el && (el.style.display = 'block');
+        const hide = el => el && (el.style.display = 'none');
+
+        // Prefill username nếu có ?u=
+        (function init() {
+            const u = new URLSearchParams(location.search).get('u');
+            if (u) $('loginUser').value = u;
+            $('loginUser').focus();
+
+            // Hiển thị thông báo nếu bị đá khỏi admin.html
+            const m = new URLSearchParams(location.search).get('m');
+            if (m) flash(decodeURIComponent(m));
+        })();
+
+        // hiện/ẩn password
+        $('togglePwd').addEventListener('click', e => {
+            e.preventDefault();
+            const i = $('loginPwd');
+            i.type = i.type === 'password' ? 'text' : 'password';
+        });
+
+        function flash(msg, ok = false) {
+            const el = $('msg');
+            el.className = 'alert ' + (ok ? 'ok' : 'err');
+            el.textContent = msg;
+            show(el);
+        }
+
+        // enter để submit
+        ['loginUser', 'loginPwd'].forEach(id => {
+            $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin').click(); });
+        });
+
+        $('btnLogin').addEventListener('click', async () => {
+            hide($('msg'));
+            const username = $('loginUser').value.trim();
+            const password = $('loginPwd').value;
+
+            if (!username || !password || password.length < 4) {
+                return flash('Vui lòng nhập username và mật khẩu tối thiểu 4 ký tự.');
+            }
+
+            $('btnLogin').disabled = true;
+            try {
+                const res = await fetch(`${BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`);
+                if (!json?.token) throw new Error('Không nhận được token từ server.');
+
+                // Lưu token
+                localStorage.setItem(LS_TOKEN, json.token);
+
+                // ✅ CHẶN STUDENT – chỉ cho ADMIN/TEACHER vào admin.html
+                const role = json?.user?.role;
+                if (role === "ADMIN" || role === "TEACHER") {
+                    location.href = "admin.html";
+                } else {
+                    // Xoá token để không thể gọi API quản trị
+                    localStorage.removeItem(LS_TOKEN);
+                    flash("Bạn không có quyền truy cập trang quản trị. Vui lòng dùng ứng dụng dành cho sinh viên.");
+                }
+            } catch (e) {
+                flash(String(e));
+            } finally {
+                $('btnLogin').disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

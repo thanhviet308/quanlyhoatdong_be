@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Đăng ký / Đăng nhập</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="assets/auth.css" />
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="topline">
+            <h1>🎉 Chào mừng! Tạo tài khoản để bắt đầu</h1>
+            <small id="envNote" class="muted"></small>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Auth Tabs">
+            <!-- Đặt Đăng ký lên trước & active -->
+            <button id="tabRegister" class="tab active" role="tab" aria-selected="true" tabindex="0">Đăng ký</button>
+            <button id="tabLogin" class="tab" role="tab" aria-selected="false" tabindex="-1">Đăng nhập</button>
+            <button id="tabMe" class="tab" role="tab" aria-selected="false" tabindex="-1">Tài khoản</button>
+        </div>
+
+        <!-- ĐĂNG KÝ (mặc định hiện) -->
+        <section id="panelRegister" class="card" role="tabpanel" aria-labelledby="tabRegister">
+            <div class="row">
+                <div class="full muted" style="margin-top:-4px">Nhanh gọn: điền thông tin dưới đây để tạo tài khoản
+                    <b>Student</b>.</div>
+
+                <div>
+                    <label>Username</label>
+                    <input id="reg_username" placeholder="nguyenviet01" autocomplete="username">
+                </div>
+                <div>
+                    <label>Họ tên</label>
+                    <input id="reg_fullname" placeholder="Nguyễn Thành Việt">
+                </div>
+                <div>
+                    <label>Email (tuỳ chọn)</label>
+                    <input id="reg_email" type="email" placeholder="viet@example.com" autocomplete="email">
+                </div>
+                <div>
+                    <label>Mật khẩu</label>
+                    <div class="grid2">
+                        <input id="reg_password" type="password" placeholder="Tối thiểu 6 ký tự">
+                        <button class="btn secondary" id="toggleRegPwd" title="Hiện/ẩn">👁️</button>
+                    </div>
+                </div>
+
+                <!-- Role bị ẩn hoàn toàn; luôn gửi STUDENT -->
+                <input type="hidden" id="reg_role" value="STUDENT" />
+
+                <div class="grid2 full" style="margin-top:6px">
+                    <button class="btn" id="btnRegister">Tạo tài khoản</button>
+                    <span class="muted">POST <code>/api/auth/register</code></span>
+                </div>
+
+                <div id="regMsg" class="alert hidden"></div>
+                <pre id="reg_out" class="full" style="display:none"></pre>
+
+                <div class="full muted" style="margin-top:6px">
+                    Đã có tài khoản? <a href="#" id="linkToLogin">Đăng nhập ngay</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ĐĂNG NHẬP -->
+        <section id="panelLogin" class="card" role="tabpanel" aria-labelledby="tabLogin" hidden>
+            <div class="row">
+                <div class="full">
+                    <label>Đăng nhập bằng</label>
+                    <div class="login-modes">
+                        <label><input type="radio" name="loginMode" value="email" checked> Email + Mật khẩu</label>
+                        <label><input type="radio" name="loginMode" value="username"> Username + Password</label>
+                    </div>
+                </div>
+
+                <div class="full">
+                    <label id="loginIdLabel">Email</label>
+                    <input id="loginId" placeholder="you@example.com" autocomplete="username">
+                </div>
+
+                <div class="full">
+                    <label>Mật khẩu</label>
+                    <div class="grid2">
+                        <input id="loginPwd" type="password" placeholder="••••••••" autocomplete="current-password">
+                        <button class="btn secondary" id="toggleLoginPwd" title="Hiện/ẩn">👁️</button>
+                    </div>
+                </div>
+
+                <div class="grid2 full" style="margin-top:6px">
+                    <button class="btn" id="btnLogin">Đăng nhập</button>
+                    <span class="muted">POST <code>/api/auth/login</code></span>
+                </div>
+
+                <div id="loginMsg" class="alert hidden"></div>
+
+                <div class="full muted" style="margin-top:6px">
+                    Chưa có tài khoản? <a href="#" id="linkToRegister">Tạo tài khoản</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ME -->
+        <section id="panelMe" class="card" role="tabpanel" aria-labelledby="tabMe" hidden>
+            <div class="grid2">
+                <h2 class="h2">Thông tin tài khoản</h2>
+                <div>
+                    <button class="btn secondary" id="btnMe">Gọi /me</button>
+                    <button class="btn" id="btnLogout">Đăng xuất</button>
+                </div>
+            </div>
+            <div class="muted apihint">GET <code>/api/auth/me</code> (cần token)</div>
+
+            <div id="meBox" class="alert ok hidden"></div>
+
+            <div class="tokenWrap">
+                <div class="muted">Token đang lưu:</div>
+                <div class="grid2">
+                    <div id="tokenBox" class="token">Chưa có</div>
+                    <button class="btn secondary" id="btnCopy">Copy</button>
+                </div>
+            </div>
+
+            <pre id="me_out" style="display:none;margin-top:10px"></pre>
+        </section>
+
+        <p class="muted foot">
+            Sau khi đăng nhập, bạn có thể vào trang quản trị hoạt động <a href="admin.html">admin.html</a>.
+        </p>
+    </div>
+
+    <script>
+        /* ========= ENV ========= */
+        const guessBase = () => `${location.protocol}//${location.host}`;
+        let BASE = guessBase();
+        const LS_TOKEN = 'token';
+        const $ = id => document.getElementById(id);
+        const show = el => { el.classList.remove('hidden'); el.removeAttribute('hidden'); }
+        const hide = el => { el.classList.add('hidden'); el.setAttribute('hidden', ''); }
+        const setText = (el, txt) => el.textContent = txt;
+        const setHTML = (el, html) => el.innerHTML = html;
+
+        /* ========= TABS ========= */
+        const tabs = [
+            { t: $('tabRegister'), p: $('panelRegister') },
+            { t: $('tabLogin'), p: $('panelLogin') },
+            { t: $('tabMe'), p: $('panelMe') }
+        ];
+        function activate(i) {
+            tabs.forEach((x, idx) => {
+                x.t.classList.toggle('active', idx === i);
+                x.t.setAttribute('aria-selected', idx === i ? 'true' : 'false');
+                x.t.tabIndex = idx === i ? 0 : -1;
+                if (idx === i) { x.p.removeAttribute('hidden'); x.p.classList.remove('hidden'); }
+                else { x.p.setAttribute('hidden', ''); }
+            });
+        }
+        tabs.forEach((x, i) => x.t.addEventListener('click', () => activate(i)));
+
+        /* ========= INIT ========= */
+        (function init() {
+            setText($('envNote'), BASE.includes('10.0.2.2') ? 'Android emulator → ' + BASE : BASE);
+            const t = localStorage.getItem(LS_TOKEN);
+            setText($('tokenBox'), t ? t.slice(0, 12) + '…' + t.slice(-12) : 'Chưa có');
+            // Mặc định là tab Đăng ký (index 0)
+            activate(0);
+            // Focus UX
+            $('reg_username').focus();
+        })();
+
+        /* ========= UI HELPERS ========= */
+        function alertBox(el, msg, ok = false) { el.className = 'alert ' + (ok ? 'ok' : 'err'); el.textContent = msg; show(el); }
+        function hideAlert(el) { el.className = 'alert hidden'; el.textContent = ''; hide(el); }
+        function togglePwd(input, btn) { btn.addEventListener('click', e => { e.preventDefault(); input.type = input.type === 'password' ? 'text' : 'password'; }); }
+
+        /* ========= NHẢY GIỮA 2 TAB ========= */
+        $('linkToLogin').addEventListener('click', (e) => { e.preventDefault(); activate(1); $('loginId').focus(); });
+        $('linkToRegister').addEventListener('click', (e) => { e.preventDefault(); activate(0); $('reg_username').focus(); });
+
+        /* ========= LOGIN ========= */
+        togglePwd($('loginPwd'), $('toggleLoginPwd'));
+        document.querySelectorAll('input[name=loginMode]').forEach(r => {
+            r.addEventListener('change', () => {
+                const mode = document.querySelector('input[name=loginMode]:checked').value;
+                $('loginIdLabel').textContent = mode === 'email' ? 'Email' : 'Username';
+                $('loginId').placeholder = mode === 'email' ? 'you@example.com' : 'nguyenviet01';
+            });
+        });
+
+        $('btnLogin').addEventListener('click', async () => {
+            hideAlert($('loginMsg'));
+            const mode = document.querySelector('input[name=loginMode]:checked').value;
+            const id = $('loginId').value.trim();
+            const pwd = $('loginPwd').value;
+            if (!id) return alertBox($('loginMsg'), `Vui lòng nhập ${mode === 'email' ? 'email' : 'username'}.`);
+            if (mode === 'email' && !/\S+@\S+\.\S+/.test(id)) return alertBox($('loginMsg'), 'Email không hợp lệ.');
+            if (!pwd || pwd.length < 4) return alertBox($('loginMsg'), 'Mật khẩu tối thiểu 4 ký tự.');
+
+            $('btnLogin').disabled = true;
+            try {
+                const body = mode === 'email' ? { email: id, mat_khau: pwd } : { username: id, password: pwd };
+                const res = await fetch(`${BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`);
+                if (!json?.token) throw new Error('Không nhận được token từ server.');
+                localStorage.setItem(LS_TOKEN, json.token);
+                setText($('tokenBox'), json.token.slice(0, 12) + '…' + json.token.slice(-12));
+                alertBox($('loginMsg'), 'Đăng nhập thành công!', true);
+                activate(2);
+                setHTML($('meBox'), `Xin chào <b>${json.user?.ho_ten || json.user?.email || json.user?.username || 'user'}</b> (${json.user?.role || 'N/A'})`);
+                show($('meBox'));
+                // Nếu muốn tự chuyển thẳng qua trang admin sau khi login:
+                // location.href = 'admin.html';
+            } catch (e) { alertBox($('loginMsg'), String(e)); }
+            finally { $('btnLogin').disabled = false; }
+        });
+
+        /* ========= REGISTER ========= */
+        togglePwd($('reg_password'), $('toggleRegPwd'));
+        $('btnRegister').addEventListener('click', async () => {
+            hideAlert($('regMsg')); $('reg_out').style.display = 'none';
+            const username = $('reg_username').value.trim();
+            const full_name = $('reg_fullname').value.trim();
+            const email = $('reg_email').value.trim();
+            const password = $('reg_password').value;
+            // Luôn STUDENT
+            const role = 'STUDENT';
+
+            if (!username) return alertBox($('regMsg'), 'Vui lòng nhập username.');
+            if (!full_name) return alertBox($('regMsg'), 'Vui lòng nhập họ tên.');
+            if (password.length < 6) return alertBox($('regMsg'), 'Mật khẩu tối thiểu 6 ký tự.');
+            if (email && !/\S+@\S+\.\S+/.test(email)) return alertBox($('regMsg'), 'Email không hợp lệ.');
+
+            $('btnRegister').disabled = true;
+            try {
+                const body = { username, full_name, email: email || undefined, password, role };
+                const res = await fetch(`${BASE}/api/auth/register`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`);
+
+                alertBox($('regMsg'), 'Tạo tài khoản thành công! Hãy đăng nhập ngay.', true);
+                $('reg_out').style.display = 'block'; $('reg_out').textContent = JSON.stringify(json, null, 2);
+
+                // Điền sẵn username/email vào form đăng nhập cho tiện
+                const modeRadio = document.querySelector('input[name=loginMode][value="username"]');
+                if (modeRadio) { modeRadio.checked = true; }
+                $('loginIdLabel').textContent = 'Username';
+                $('loginId').placeholder = 'nguyenviet01';
+                $('loginId').value = username; // auto fill
+                activate(1);
+                setTimeout(() => $('loginPwd').focus(), 0);
+            } catch (e) { alertBox($('regMsg'), String(e)); }
+            finally { $('btnRegister').disabled = false; }
+        });
+
+        /* ========= ME ========= */
+        $('btnMe').addEventListener('click', async () => {
+            hide($('me_out')); hide($('meBox'));
+            const t = localStorage.getItem(LS_TOKEN);
+            if (!t) { setHTML($('meBox'), 'Chưa có token. Hãy đăng nhập trước.'); show($('meBox')); return; }
+            try {
+                const res = await fetch(`${BASE}/api/auth/me`, { headers: { Authorization: 'Bearer ' + t } });
+                const json = await res.json();
+                if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`);
+                setHTML($('meBox'), `ID: <b>${json.id}</b> • Email/Username: <b>${json.email || json.username}</b> • Role: <b>${json.role}</b>`);
+                show($('meBox'));
+                $('me_out').style.display = 'block'; $('me_out').textContent = JSON.stringify(json, null, 2);
+            } catch (e) { setHTML($('meBox'), String(e)); show($('meBox')); }
+        });
+
+        $('btnLogout').addEventListener('click', () => {
+            localStorage.removeItem(LS_TOKEN);
+            setText($('tokenBox'), 'Chưa có');
+            hide($('me_out')); hide($('meBox'));
+            alert('Đã đăng xuất.');
+        });
+
+        $('btnCopy').addEventListener('click', async () => {
+            const t = localStorage.getItem(LS_TOKEN);
+            if (!t) return alert('Chưa có token để copy.');
+            await navigator.clipboard.writeText(t);
+            alert('Đã copy token.');
+        });
+    </script>
+</body>
+
+</html>
