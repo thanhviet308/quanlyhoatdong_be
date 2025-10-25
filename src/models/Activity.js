@@ -22,17 +22,24 @@ export const Activity = sequelize.define(
             comment: "Mô tả nội dung hoạt động",
         },
 
-        // ⏰ Thời gian diễn ra hoạt động (chỉ ngày)
-        start_time: {
-            type: DataTypes.DATEONLY,
+        // 📍 Địa điểm diễn ra hoạt động
+        location: {
+            type: DataTypes.STRING(255),
             allowNull: true,
-            comment: "Ngày bắt đầu hoạt động",
+            comment: "Địa điểm tổ chức hoạt động",
+        },
+
+        // ⏰ Thời gian diễn ra hoạt động (có giờ)
+        start_time: {
+            type: DataTypes.DATE,
+            allowNull: true,
+            comment: "Thời điểm bắt đầu hoạt động (ngày+giờ)",
         },
 
         end_time: {
-            type: DataTypes.DATEONLY,
+            type: DataTypes.DATE,
             allowNull: true,
-            comment: "Ngày kết thúc hoạt động",
+            comment: "Thời điểm kết thúc hoạt động (ngày+giờ)",
         },
 
         // 🗓️ Cửa sổ đăng ký (chỉ ngày)
@@ -55,12 +62,12 @@ export const Activity = sequelize.define(
             comment: "Giới hạn số người được đăng ký",
         },
 
-        // 📌 Trạng thái hoạt động
+        // 📌 Trạng thái hoạt động (DB lưu mã EN)
         status: {
-            type: DataTypes.ENUM("Đang mở", "Kết thúc"),
+            type: DataTypes.ENUM("OPEN", "ONGOING", "CLOSED"),
             allowNull: false,
-            defaultValue: "Đang mở",
-            comment: "Trạng thái hoạt động",
+            defaultValue: "OPEN",
+            comment: "Trạng thái hoạt động: OPEN/ONGOING/CLOSED (UI hiển thị tiếng Việt)",
         },
 
         // 🧍 Người tạo

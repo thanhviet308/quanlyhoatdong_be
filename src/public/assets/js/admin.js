@@ -30,6 +30,17 @@ async function api(path, opts = {}) {
     return data ?? {};
 }
 
+// BỔ SUNG: Helper dịch vai trò
+function getRoleDisplay(roleCode) {
+    const role = String(roleCode).toUpperCase();
+    switch (role) {
+        case "ADMIN": return "Quản trị viên";
+        case "TEACHER": return "Giáo viên";
+        case "STUDENT": return "Sinh viên";
+        default: return role || "NO_ROLE";
+    }
+}
+
 // ====== Guard: chỉ ADMIN & TEACHER (block STUDENT) ======
 async function guardAdmin() {
     try {
@@ -38,13 +49,16 @@ async function guardAdmin() {
         const role = String(roleRaw).trim().toUpperCase();
         const meName = me?.username || me?.ten || me?.full_name || me?.fullName || "user";
 
+        // START MODIFICATION: Dùng helper dịch vai trò
+        const roleDisplay = getRoleDisplay(role);
+
         try { localStorage.setItem("me_role", role); } catch { }
 
         const el = document.getElementById("me_info");
-        if (el) el.textContent = `${meName} (${role || "NO_ROLE"})`;
+        if (el) el.textContent = `${meName} (${roleDisplay})`; // Sử dụng roleDisplay
 
         if (role !== "ADMIN" && role !== "TEACHER") {
-            alert("Bạn không có quyền truy cập trang này (chỉ TEACHER/ADMIN).");
+            alert("Bạn không có quyền truy cập trang này (chỉ Giáo viên/Quản trị viên).");
             location.href = "./403.html";
             return;
         }
@@ -68,6 +82,9 @@ qEl?.addEventListener("keydown", (e) => { if (e.key === "Enter") loadUsers(1); }
 async function loadUsers(page = 1) {
     const q = (qEl?.value || "").trim();
     const params = new URLSearchParams({ page: String(page), limit: String(PAGE_LIMIT) });
+    // Sắp xếp ID tăng dần theo yêu cầu
+    params.set('sort', 'id');
+    params.set('order', 'ASC');
     if (q) params.set("q", q);
 
     try {
@@ -92,14 +109,18 @@ function renderUsers(items, page, pages, total) {
     tbody.innerHTML = (items || []).map(u => {
         const roleRaw = u?.role || u?.vai_tro?.ma || u?.vai_tro || "";
         const role = String(roleRaw).toUpperCase();
+
+        // START MODIFICATION: Dùng helper dịch vai trò
+        const roleDisplay = getRoleDisplay(role);
+        // END MODIFICATION
+
         return `
       <tr>
         <td>${u.id ?? ""}</td>
         <td>${u.username || u.ten_dang_nhap || ""}</td>
         <td>${u.full_name || u.ten || u.fullName || ""}</td>
         <td>${u.email || ""}</td>
-        <td>${role}</td>
-        <td>
+        <td>${roleDisplay}</td> <td>
           <button type="button" class="small" onclick="editUser(${u.id})">Sửa</button>
           <button type="button" class="small warn" onclick="deleteUser(${u.id})">Xoá</button>
         </td>
@@ -123,6 +144,7 @@ function clearForm() {
         if (el) el.value = "";
     });
     const roleSel = document.getElementById("c_role");
+    // Giữ giá trị mặc định là STUDENT/Sinh viên
     if (roleSel) roleSel.value = "STUDENT";
     const out = document.getElementById("c_out");
     if (out) out.textContent = "";
@@ -175,6 +197,7 @@ function enterEditMode(user) {
     if (eEl) eEl.value = user.email || "";
     if (pEl) pEl.value = "";
     const roleRaw = user?.role || user?.vai_tro?.ma || user?.vai_tro || "STUDENT";
+    // Cần gán giá trị tiếng Anh (ADMIN/TEACHER/STUDENT) vào dropdown
     if (roleEl) roleEl.value = String(roleRaw).toUpperCase();
 
     setFormDisabledForEdit(true);
@@ -203,6 +226,7 @@ window.formSubmit = async function formSubmit() {
     const password = (document.getElementById("c_password")?.value || "");
     const full_name = (document.getElementById("c_fullname")?.value || "").trim();
     const email = (document.getElementById("c_email")?.value || "").trim();
+    // Giá trị này là tiếng Anh (ADMIN/TEACHER/STUDENT)
     const role = String(document.getElementById("c_role")?.value || "STUDENT").toUpperCase();
 
     if (out) out.textContent = "";

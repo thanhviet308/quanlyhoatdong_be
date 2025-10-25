@@ -25,7 +25,7 @@ export const Registration = sequelize.define(
         },
 
         status: {
-            type: DataTypes.ENUM("PENDING", "APPROVED", "CANCELED"),
+            type: DataTypes.ENUM("APPROVED", "CANCELED"),
             allowNull: false,
             defaultValue: "APPROVED",
             comment: "Trạng thái đăng ký hoạt động",
@@ -40,15 +40,15 @@ export const Registration = sequelize.define(
 
         attendance_status: {
             type: DataTypes.ENUM("PRESENT", "ABSENT", "LATE"),
-            allowNull: false,
-            defaultValue: "ABSENT",
-            comment: "Trạng thái điểm danh",
+            allowNull: true, // trước khi điểm danh sẽ để trống
+            defaultValue: null,
+            comment: "Trạng thái điểm danh (null = chưa điểm danh)",
         },
 
         checked_at: {
             type: DataTypes.DATE,
             allowNull: true,
-            comment: "Thời điểm điểm danh",
+            comment: "Thời điểm điểm danh (null = chưa điểm danh)",
         },
     },
     {

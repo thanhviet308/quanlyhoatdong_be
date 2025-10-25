@@ -11,7 +11,7 @@
 <body>
     <header>
         <div class="row">
-            <h1>🛡️ Admin — Bảng quản trị</h1>
+            <h1>Quản trị</h1>
             <div class="right header-tools">
                 <span class="muted" id="me_info">Đang tải...</span>
                 <button class="warn" onclick="logout()">Đăng xuất</button>
@@ -19,14 +19,12 @@
         </div>
     </header>
 
-    <!-- Tabs điều hướng -->
     <nav class="admin-tabs">
         <button class="tab active" data-tab="users">👤 Quản trị người dùng</button>
         <button class="tab" data-tab="activity">📈 Quản trị hoạt động</button>
     </nav>
 
     <main>
-        <!-- PANEL 1: USERS -->
         <section id="panel-users" class="panel active">
             <div class="card">
                 <div class="toolbar">
@@ -41,16 +39,16 @@
                     <h3 id="form_title">➕ Tạo người dùng</h3>
                     <input id="c_id" type="hidden" />
                     <div class="grid">
-                        <div><label>Username</label><input id="c_username" /></div>
+                        <div><label>Tên đăng nhập</label><input id="c_username" /></div>
                         <div><label>Mật khẩu</label><input id="c_password" type="password" /></div>
                         <div><label>Họ tên</label><input id="c_fullname" /></div>
                         <div><label>Email</label><input id="c_email" type="email" /></div>
                         <div>
-                            <label>Role</label>
+                            <label>Vai trò</label>
                             <select id="c_role">
-                                <option>STUDENT</option>
-                                <option>TEACHER</option>
-                                <option>ADMIN</option>
+                                <option value="STUDENT">Sinh viên</option>
+                                <option value="TEACHER">Giáo viên</option>
+                                <option value="ADMIN">Quản trị viên</option>
                             </select>
                         </div>
                     </div>
@@ -72,10 +70,10 @@
                     <thead>
                         <tr>
                             <th style="width:60px">ID</th>
-                            <th>Username</th>
+                            <th>Tên đăng nhập</th>
                             <th>Họ tên</th>
                             <th>Email</th>
-                            <th>Role</th>
+                            <th>Vai trò</th>
                             <th style="width:290px">Thao tác</th>
                         </tr>
                     </thead>
@@ -85,7 +83,6 @@
             </div>
         </section>
 
-        <!-- PANEL 2: ACTIVITY -->
         <section id="panel-activity" class="panel">
             <div class="card">
                 <div class="toolbar">
@@ -96,7 +93,6 @@
                     </span>
                 </div>
 
-                <!-- Form tạo/sửa -->
                 <div id="act_form_box" class="card soft hidden" style="margin-top:12px" data-mode="create">
                     <h3 id="act_form_title">➕ Tạo hoạt động</h3>
                     <input type="hidden" id="act_id" />
@@ -110,14 +106,18 @@
                             <textarea id="act_desc" rows="3" style="width:100%"></textarea>
                         </div>
 
-                        <!-- Đổi tất cả sang chọn NGÀY -->
+                        <div class="full">
+                            <label>Địa điểm</label>
+                            <input id="act_location" placeholder="Ví dụ: Hội trường A, phòng 201..." />
+                        </div>
+
                         <div>
-                            <label>Ngày bắt đầu</label>
-                            <input id="act_start" type="date" />
+                            <label>Thời gian bắt đầu</label>
+                            <input id="act_start" type="datetime-local" />
                         </div>
                         <div>
-                            <label>Ngày kết thúc</label>
-                            <input id="act_end" type="date" />
+                            <label>Thời gian kết thúc</label>
+                            <input id="act_end" type="datetime-local" />
                         </div>
                         <div>
                             <label>Đăng ký từ ngày</label>
@@ -129,7 +129,7 @@
                         </div>
 
                         <div>
-                            <label>Sức chứa</label>
+                            <label>Số lượng</label>
                             <input id="act_capacity" type="number" min="0" />
                         </div>
                         <div>
@@ -158,9 +158,9 @@
                         <tr>
                             <th style="width:60px">ID</th>
                             <th>Tiêu đề</th>
-                            <th style="width:210px">Thời gian</th>
-                            <th style="width:210px">Cửa sổ đăng ký</th>
-                            <th style="width:100px">Capacity</th>
+                            <th style="width:210px">Thời gian bắt đầu</th>
+                            <th style="width:210px">Thời gian đăng ký</th>
+                            <th style="width:100px">Số lượng</th>
                             <th style="width:120px">Trạng thái</th>
                             <th style="width:260px">Thao tác</th>
                         </tr>

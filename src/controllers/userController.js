@@ -22,11 +22,18 @@ export const userController = {
                 ];
             }
 
+            // Cho phép sắp xếp qua ?sort=&order= (mặc định id DESC)
+            const sortRaw = String(req.query.sort || '').toLowerCase();
+            const orderRaw = String(req.query.order || '').toUpperCase();
+            const SORT_MAP = { id: 'id', created_at: 'created_at', username: 'username', full_name: 'full_name' };
+            const sortField = SORT_MAP[sortRaw] || 'id';
+            const sortDir = orderRaw === 'ASC' ? 'ASC' : 'DESC';
+
             const { rows, count } = await User.findAndCountAll({
                 where,
                 offset: (page - 1) * limit,
                 limit,
-                order: [["id", "DESC"]],
+                order: [[sortField, sortDir]],
                 attributes: { exclude: ["password_hash"] },
             });
 

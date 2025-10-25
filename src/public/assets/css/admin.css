@@ -177,6 +177,11 @@ tbody tr:hover {
     transition: background .2s
 }
 
+/* Hàng có thể bấm để xem chi tiết */
+table tbody tr.click-row {
+    cursor: pointer;
+}
+
 /* Phân trang */
 .pagination {
     display: flex;

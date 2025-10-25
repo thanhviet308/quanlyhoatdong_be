@@ -24,12 +24,6 @@
         <div class="card">
             <div class="toolbar">
                 <input id="act_q" placeholder="Tìm: tiêu đề / mô tả..." />
-                <select id="act_status" style="min-width:140px">
-                    <option value="">— Tất cả trạng thái —</option>
-                    <option value="DRAFT">DRAFT</option>
-                    <option value="PUBLISHED">PUBLISHED</option>
-                    <option value="CLOSED">CLOSED</option>
-                </select>
                 <button id="btn_act_search" class="primary">Tìm</button>
                 <span class="muted">Nhấn Enter để tìm</span>
                 <span class="right">
@@ -46,19 +40,22 @@
                     <div class="full"><label>Mô tả</label><textarea id="act_desc" rows="3"
                             style="width:100%"></textarea></div>
 
+                    <div class="full"><label>Địa điểm</label><input id="act_location"
+                            placeholder="Ví dụ: Hội trường A, phòng 201..." /></div>
+
                     <div><label>Thời gian bắt đầu</label><input id="act_start" type="datetime-local" /></div>
                     <div><label>Thời gian kết thúc</label><input id="act_end" type="datetime-local" /></div>
 
-                    <div><label>Đăng ký từ</label><input id="act_reg_start" type="datetime-local" /></div>
-                    <div><label>Đăng ký đến</label><input id="act_reg_end" type="datetime-local" /></div>
+                    <div><label>Đăng ký từ ngày</label><input id="act_reg_start" type="date" /></div>
+                    <div><label>Đăng ký đến ngày</label><input id="act_reg_end" type="date" /></div>
 
-                    <div><label>Sức chứa</label><input id="act_capacity" type="number" min="0" /></div>
+                    <div><label>Số lượng</label><input id="act_capacity" type="number" min="0" /></div>
                     <div>
                         <label>Trạng thái</label>
                         <select id="act_status_input">
-                            <option>DRAFT</option>
-                            <option selected>PUBLISHED</option>
-                            <option>CLOSED</option>
+                            <option selected>Đang mở</option>
+                            <option>Đang diễn ra</option>
+                            <option>Kết thúc</option>
                         </select>
                     </div>
                 </div>
@@ -81,8 +78,8 @@
                     <tr>
                         <th style="width:60px">ID</th>
                         <th>Tiêu đề</th>
-                        <th style="width:210px">Thời gian</th>
-                        <th style="width:210px">Đăng ký</th>
+                        <th style="width:210px">Thời gian bắt đầu</th>
+                        <th style="width:210px">Thời gian đăng ký</th>
                         <th style="width:100px">Sức chứa</th>
                         <th style="width:120px">Trạng thái</th>
                         <th style="width:260px">Thao tác</th>

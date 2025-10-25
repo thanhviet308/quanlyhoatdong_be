@@ -150,8 +150,9 @@ export async function register(req, res) {
         const act = await Activity.findByPk(activity_id);
         if (!act) return res.status(404).json({ message: "Không tìm thấy hoạt động" });
 
-        // trạng thái (theo model hiện tại dùng tiếng Việt)
-        if (String(act.status).toUpperCase() !== 'ĐANG MỞ'.toUpperCase()) {
+        // Trạng thái hoạt động: chỉ cho đăng ký khi ĐANG MỞ
+        const st = String(act.status).toUpperCase();
+        if (st !== 'OPEN') {
             return res.status(400).json({ message: "Hoạt động không ở trạng thái mở đăng ký" });
         }
 
@@ -219,6 +220,31 @@ export async function unregister(req, res) {
             return res.status(400).json({ message: "ID hoạt động không hợp lệ" });
         }
 
+        // Không cho hủy nếu hoạt động đang diễn ra hoặc đã kết thúc
+        try {
+            const act = await Activity.findByPk(activity_id);
+            if (act) {
+                const st = String(act.status || '').toUpperCase();
+                // Tính trạng thái theo thời gian để phòng trường hợp cột status chưa được đồng bộ
+                const now = new Date();
+                const stTime = (() => {
+                    const stt = act.start_time ? new Date(act.start_time) : null;
+                    const ett = act.end_time ? new Date(act.end_time) : null;
+                    if (ett && now > ett) return 'CLOSED';
+                    if (stt && now >= stt && (!ett || now <= ett)) return 'ONGOING';
+                    return 'OPEN';
+                })();
+
+                const finalSt = (st || stTime).toUpperCase();
+                if (finalSt === 'ONGOING' || finalSt === 'CLOSED') {
+                    const msg = finalSt === 'ONGOING'
+                        ? 'Hoạt động đang diễn ra, không thể hủy đăng ký'
+                        : 'Hoạt động đã kết thúc, không thể hủy đăng ký';
+                    return res.status(400).json({ message: msg });
+                }
+            }
+        } catch (_) { /* bỏ qua nếu lỗi, tiếp tục xử lý mặc định */ }
+
         const reg = await Registration.findOne({ where: { activity_id, user_id: me.id } });
         if (!reg) return res.status(404).json({ message: "Bạn chưa đăng ký hoạt động này" });
 
@@ -280,6 +306,17 @@ export async function updateAttendance(req, res) {
         const user_id = Number(req.params.userId);
         const attendance_status = String(req.body?.attendance_status || "").toUpperCase();
         const checked_at = req.body?.checked_at ? new Date(req.body.checked_at) : new Date();
+
+        // Chỉ cho phép điểm danh khi đã tới (hoặc qua) thời gian bắt đầu hoạt động
+        const act = await Activity.findByPk(activity_id);
+        if (!act) return res.status(404).json({ message: "Không tìm thấy hoạt động" });
+        if (act.start_time) {
+            const now = new Date();
+            const start = new Date(act.start_time);
+            if (now < start) {
+                return res.status(400).json({ message: "Chưa tới thời gian điểm danh" });
+            }
+        }
 
         if (!ALLOWED_ATT_STATUS.includes(attendance_status)) {
             return res.status(400).json({ message: "Trạng thái điểm danh không hợp lệ" });
